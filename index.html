@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edukasi Keterbukaan Informasi Publik - Balai POM di Jambi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-bg: #f8f9fa;
+            --dark-bg: #34495e;
+            --text-color: #333;
+            --text-light: #ecf0f1;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 10px 20px rgba(0, 0, 0, 0.15);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4efe9 100%);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            color: white;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .qa-container {
+            margin-bottom: 20px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .qa-container:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-3px);
+        }
+
+        .question {
+            padding: 20px 25px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: left 0.5s ease;
+        }
+
+        .question:hover::before {
+            left: 100%;
+        }
+
+        .question i {
+            transition: transform 0.3s ease;
+        }
+
+        .question.active i {
+            transform: rotate(180deg);
+        }
+
+        .answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, padding 0.3s ease;
+            background: white;
+            padding: 0 25px;
+        }
+
+        .answer.active {
+            max-height: 3000px;
+            padding: 25px;
+        }
+
+        .answer-content {
+            text-align: justify;
+            line-height: 1.8;
+        }
+
+        .answer-content ul, .answer-content ol {
+            margin-left: 25px;
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+
+        .answer-content li {
+            margin-bottom: 10px;
+        }
+
+        .highlight {
+            background-color: rgba(52, 152, 219, 0.1);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--text-color);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .question {
+                font-size: 1rem;
+                padding: 15px 20px;
+            }
+            
+            .answer.active {
+                padding: 20px;
+            }
+        }
+
+        /* Loading animation */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader-content {
+            text-align: center;
+        }
+
+        .loader-spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--secondary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Enhanced styling for impact metrics */
+        .impact-metric {
+            background-color: rgba(52, 152, 219, 0.05);
+            border-left: 4px solid var(--secondary-color);
+            padding: 10px 15px;
+            margin: 10px 0;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .award-item {
+            background-color: rgba(46, 204, 113, 0.05);
+            border-left: 4px solid #2ecc71;
+            padding: 10px 15px;
+            margin: 10px 0;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .analysis-point {
+            background-color: rgba(155, 89, 182, 0.05);
+            border-left: 4px solid #9b59b6;
+            padding: 10px 15px;
+            margin: 10px 0;
+            border-radius: 0 5px 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="loader" id="loader">
+        <div class="loader-content">
+            <div class="loader-spinner"></div>
+            <p>Memuat materi edukasi...</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Keterbukaan Informasi Publik</h1>
+            <p class="subtitle">Balai Pengawas Obat dan Makanan di Jambi&nbsp; --2025--</p>
+        </header>
+
+        <main id="qa-content">
+            <!-- Q&A content will be dynamically generated here -->
+        </main>
+
+        <footer class="footer">
+            <p>© 2025 Balai POM di Jambi - Keterbukaan Informasi Publik</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Data Q&A dari dokumen
+            const qaData = [
+                {
+                    question: "Pengantar",
+                    answer: `"Assalamualaikum WR.WB. Selamat pagi/siang, Bapak Ibu sekalian. Pada kesempatan ini saya Musthofa Anwari, Kepala Balai POM di Jambi, dan didampingi oleh tim PPID BPOM Jambi, akan menyampaikan paparan mengenai keterbukaan informasi publik. Paparan ini sekaligus merupakan bentuk komitmen kami dalam melaksanakan amanat Undang-Undang serta mewujudkan layanan informasi publik yang transparan, cepat, dan dapat diakses masyarakat."`
+                },
+                {
+                    question: "Dasar Hukum",
+                    answer: `Dasar hukum yang menjadi pedoman Balai POM di Jambi mencakup berbagai tingkatan peraturan, mulai dari tingkat nasional hingga internal lembaga, yang menunjukkan pendekatan yang komprehensif dan berlapis. Berikut adalah rinciannya:
+                    <ol>
+                        <li><strong>Undang-Undang (UU) No. 14 Tahun 2008 tentang Keterbukaan Informasi Publik</strong> dan seharusnya merujuk pada tahun 2009.</li>
+                        <li><strong>Peraturan Pemerintah (PP) No. 61 Tahun 2010 tentang Pelaksanaan UU KIP:</strong> Peraturan ini memberikan petunjuk teknis dan operasional tentang bagaimana amanat UU KIP harus dilaksanakan oleh badan publik.</li>
+                        <li><strong>Peraturan Komisi Informasi (Perki) No. 1 Tahun 2021 tentang Standar Layanan Informasi Publik:</strong> Peraturan ini menetapkan standar, prosedur, dan tolok ukur yang harus dipenuhi oleh badan publik dalam memberikan layanan informasi, memastikan adanya keseragaman dan kualitas layanan secara nasional.</li>
+                        <li><strong>Peraturan Badan POM (PerBPOM) No. 33 Tahun 2022 tentang Standar Layanan Informasi Publik di Lingkungan BPOM:</strong> Ini adalah peraturan internal spesifik yang mengadaptasi standar nasional ke dalam konteks pengawasan obat dan makanan. Peraturan ini menjadi panduan khusus bagi seluruh unit kerja BPOM, termasuk Balai POM di Jambi, dalam menyelenggarakan layanan informasi publik.</li>
+                    </ol>
+                    <h3>Analisis Dasar Hukum</h3>
+                    <p>Dari daftar peraturan tersebut, dapat ditarik beberapa analisis penting:</p>
+                    <ul>
+                        <li><strong>Kepatuhan Hierarkis dan Komprehensif:</strong> Balai POM di Jambi tidak hanya mengacu pada satu undang-undang, tetapi pada serangkaian peraturan yang saling melengkapi dari level tertinggi (Undang-Undang) hingga level teknis (Peraturan BPOM). Ini menunjukkan komitmen yang kuat untuk patuh pada kerangka hukum yang berlaku secara menyeluruh.</li>
+                        <li><strong>Fokus Ganda: Informasi dan Pelayanan:</strong> Adanya dua undang-undang utama—UU Keterbukaan Informasi Publik dan UU Pelayanan Publik—menegaskan bahwa Balai POM di Jambi tidak hanya melihat keterbukaan informasi sebagai kewajiban untuk "memberi data", tetapi juga sebagai sebuah bentuk "pelayanan" kepada masyarakat yang harus memenuhi standar kualitas, kecepatan, dan kemudahan akses.</li>
+                        <li><strong>Standarisasi Layanan:</strong> Dengan merujuk pada Peraturan Komisi Informasi dan Peraturan BPOM, Balai POM di Jambi memastikan bahwa layanan informasinya terstandarisasi dan dapat diukur. Ini penting untuk menjaga konsistensi dan kualitas layanan, yang pada akhirnya berdampak pada kepuasan masyarakat dan pencapaian penghargaan seperti kategori "Informatif".</li>
+                        <li><strong>Legitimasi Tindakan:</strong> Rangkaian dasar hukum ini memberikan legitimasi dan landasan yang kokoh bagi semua program, inovasi, dan komitmen yang dijalankan oleh Tim PPID Pelaksana Balai POM di Jambi, mulai dari pembentukan tim itu sendiri hingga pelaksanaan kolaborasi dengan pihak eksternal.</li>
+                    </ul>
+                    <p>Secara keseluruhan, dasar hukum yang digunakan menunjukkan bahwa Balai POM di Jambi secara sadar memposisikan dirinya sebagai badan publik yang profesional, akuntabel, dan berorientasi pada pemenuhan hak masyarakat atas informasi sesuai dengan amanat peraturan perundang-undangan.</p>`
+                },
+                {
+                    question: "Pembentukan Tim PPID Pelaksana",
+                    answer: `Pembentukan Tim Pejabat Pengelola Informasi dan Dokumentasi (PPID) Pelaksana merupakan langkah fundamental yang menunjukkan komitmen Balai POM di Jambi dalam menyelenggarakan keterbukaan informasi publik. Berikut adalah rinciannya:
+                    <ol>
+                        <li><strong>Dasar Hukum Pembentukan:</strong> Tim PPID Pelaksana dibentuk berdasarkan dua tingkatan surat keputusan (SK):
+                            <ul>
+                                <li>Keputusan Sekretaris Utama BPOM: Keputusan ini bersifat nasional, mengatur tentang pejabat pengelola informasi dan dokumentasi di seluruh lingkungan BPOM.</li>
+                                <li>Surat Keputusan (SK) Kepala Balai POM di Jambi: Keputusan ini merupakan tindak lanjut dari peraturan di tingkat pusat dan secara spesifik menetapkan keanggotaan Tim PPID Pelaksana di tingkat Balai POM di Jambi.</li>
+                            </ul>
+                        </li>
+                        <li><strong>Tujuan Pembentukan:</strong> Tujuan utama dari pembentukan tim ini adalah agar pengelolaan informasi publik menjadi lebih terstruktur dan memiliki alur tanggung jawab yang jelas. Dengan adanya tim khusus, proses layanan informasi tidak lagi bersifat sporadis, melainkan terkelola dengan baik.</li>
+                        <li><strong>Wujud Komitmen:</strong> Pembentukan tim ini secara eksplisit disebut sebagai wujud komitmen Balai POM di Jambi dalam melaksanakan amanat undang-undang terkait keterbukaan informasi publik. Penetapan tim melalui SK resmi juga merupakan salah satu dari sejumlah komitmen yang dijalankan.</li>
+                        <li><strong>Struktur dan Tugas yang Jelas:</strong> Setelah dibentuk, tim ini memiliki tugas dan wewenang yang spesifik sesuai dengan Peraturan BPOM No. 33 Tahun 2022. Tugasnya antara lain membantu PPID Utama, mengonsolidasikan data, menyusun daftar informasi publik, hingga melaporkan pelaksanaan layanan informasi. Wewenangnya mencakup meminta informasi dari unit kerja lain hingga menangani sengketa informasi.</li>
+                    </ol>
+                    <h3>Analisis</h3>
+                    <p>Dari poin-poin tersebut, dapat ditarik beberapa analisis penting mengenai pembentukan Tim PPID Pelaksana:</p>
+                    <ul>
+                        <li><strong>Legitimasi dan Formalitas yang Kuat:</strong> Pembentukan tim tidak dilakukan secara informal, melainkan melalui Surat Keputusan (SK) resmi yang berjenjang, mulai dari tingkat Sekretaris Utama BPOM hingga Kepala Balai POM di Jambi. Hal ini memberikan legitimasi hukum yang kuat bagi tim untuk menjalankan tugas dan wewenangnya. Formalitas ini juga menunjukkan keseriusan institusi dalam mengelola keterbukaan informasi.</li>
+                        <li><strong>Strukturisasi Tanggung Jawab:</strong> Dengan membentuk tim khusus, Balai POM di Jambi berhasil mentransformasi kewajiban abstrak menjadi tanggung jawab konkret. Alur kerja dan penanggung jawab yang jelas memungkinkan pengelolaan permintaan informasi, pengaduan, dan publikasi menjadi lebih sistematis dan efisien. Ini adalah fondasi penting yang memungkinkan berbagai inovasi dan kolaborasi layanan dapat berjalan dengan baik.</li>
+                        <li><strong>Pilar Utama Pelaksanaan Keterbukaan Informasi:</strong> Tim PPID Pelaksana berfungsi sebagai motor penggerak utama seluruh program keterbukaan informasi di Balai POM di Jambi. Mulai dari implementasi komitmen, pengembangan inovasi seperti SIPELAMBAN dan PUNGGAWA, hingga menjalin kolaborasi dengan berbagai pihak eksternal, semuanya dikoordinasikan dan dilaksanakan oleh tim ini.</li>
+                    </ul>
+                    <p>Secara keseluruhan, pembentukan Tim PPID Pelaksana adalah langkah strategis dan fundamental yang menjadi dasar bagi Balai POM di Jambi untuk membangun sistem layanan informasi yang terstruktur, akuntabel, dan profesional. Tanpa tim yang solid dengan dasar hukum yang jelas, sulit bagi sebuah institusi untuk mencapai predikat "Informatif" dalam Anugerah Keterbukaan Informasi Publik.</p>`
+                },
+                {
+                    question: "Gambaran Umum Pelayanan Informasi",
+                    answer: `Gambaran umum pelayanan informasi di Balai POM di Jambi menunjukkan adanya pendekatan multi-kanal yang menggabungkan layanan digital dan layanan tatap muka untuk memastikan aksesibilitas yang luas bagi masyarakat.
+                    <ol>
+                        <li><strong>Pelayanan Berbasis Digital (Kanal Informasi):</strong> Balai POM di Jambi menyediakan berbagai platform digital untuk memudahkan masyarakat mengakses informasi. Kanal-kanal ini meliputi:
+                            <ul>
+                                <li>Subsite resmi: jambi.pom.go.id, yang berfungsi sebagai pusat informasi utama.</li>
+                                <li>Media Sosial: Balai POM aktif menggunakan berbagai platform seperti Facebook, Instagram, TikTok, Twitter, dan YouTube untuk diseminasi informasi.</li>
+                                <li>Layanan Pesan Instan: Terdapat layanan WhatsApp (WA) yang tersedia 24 jam, bahkan di luar jam kerja dan hari libur, untuk memberikan respon cepat. Inovasi "PUNGGAWA POM JAMBI" juga memanfaatkan WhatsApp blast untuk menyebarkan informasi secara massal.</li>
+                                <li>Aplikasi Inovatif: Layanan digital didukung oleh inovasi seperti SIPELAMBAN (Sistem Informasi Pelayanan bagi Pelanggan) dan PUNGGAWA (Pengelola Unggulan Pengaduan dan Warta Informasi Obat dan Makanan).</li>
+                            </ul>
+                        </li>
+                        <li><strong>Pelayanan Tatap Muka:</strong> Selain kanal digital, masyarakat juga dapat memperoleh layanan informasi secara langsung melalui:
+                            <ul>
+                                <li>Ruang Layanan Publik di Kantor Balai POM di Jambi.</li>
+                                <li>Gerai layanan di Mal Pelayanan Publik (MPP) Kota Jambi. Kehadiran di MPP merupakan hasil dari Perjanjian Kerja Sama (PKS) dengan Walikota Jambi.</li>
+                            </ul>
+                        </li>
+                        <li><strong>Aksesibilitas Informasi:</strong> Komitmen utama dalam pelayanan ini adalah menyediakan akses informasi yang mudah, cepat, transparan, dan tidak diskriminatif. Ini diwujudkan dengan menyediakan informasi yang selalu diperbarui (update) setiap hari dan dapat diakses kapan saja.</li>
+                    </ol>
+                    <h3>Analisis</h3>
+                    <p>Dari gambaran umum pelayanan informasi tersebut, dapat ditarik beberapa analisis strategis:</p>
+                    <ul>
+                        <li><strong>Pendekatan Hibrida (Hybrid Approach):</strong> Balai POM di Jambi tidak hanya fokus pada satu jenis layanan, tetapi menggabungkan kekuatan layanan digital dan tatap muka. Pendekatan hibrida ini sangat efektif untuk menjangkau segmen masyarakat yang beragam. Kelompok masyarakat yang melek teknologi dapat dengan mudah mengakses informasi melalui media sosial dan aplikasi, sementara mereka yang lebih nyaman berinteraksi langsung dapat mengunjungi kantor atau gerai di Mal Pelayanan Publik.</li>
+                        <li><strong>Pemanfaatan Teknologi sebagai Akselerator Layanan:</strong> Pemanfaatan teknologi tidak hanya sebatas memiliki website atau media sosial. Balai POM di Jambi secara strategis menggunakan teknologi untuk meningkatkan kecepatan dan jangkauan layanan. Contohnya adalah layanan WhatsApp 24 jam dan inovasi WhatsApp blast PUNGGAWA yang memungkinkan komunikasi proaktif dan responsif kepada masyarakat, bahkan di luar jam kerja standar.</li>
+                        <li><strong>Menjemput Bola melalui Lokasi Strategis:</strong> Kehadiran Balai POM di Mal Pelayanan Publik (MPP) Kota Jambi adalah langkah strategis untuk "menjemput bola". Dengan berada di pusat layanan publik terpadu, Balai POM membuat layanannya lebih mudah diakses oleh masyarakat yang sedang mengurus keperluan lain, sehingga meningkatkan visibilitas dan kemudahan akses informasi.</li>
+                        <li><strong>Integrasi Kanal untuk Pengalaman Terpadu:</strong> Terdapat upaya untuk mengintegrasikan berbagai kanal layanan. Misalnya, subsite yang terkoneksi dengan layanan WA 24 jam dan layanan pengaduan yang terintegrasi dengan sistem "Lapor Pak Bos" milik Pemkot Jambi melalui MPP. Integrasi ini menciptakan pengalaman yang lebih mulus bagi pengguna.</li>
+                    </ul>
+                    <p>Secara keseluruhan, gambaran umum pelayanan informasi menunjukkan bahwa Balai POM di Jambi telah membangun ekosistem layanan yang komprehensif dan inklusif. Dengan memadukan kanal digital dan tatap muka serta didukung oleh inovasi, mereka berhasil mewujudkan komitmen untuk menyediakan layanan informasi yang tidak hanya patuh pada peraturan, tetapi juga benar-benar berorientasi pada kebutuhan dan kemudahan masyarakat.</p>`
+                },
+                {
+                    question: "Komitmen PPID Pelaksana BPOM di Jambi",
+                    answer: `Komitmen PPID Pelaksana BPOM di Jambi merupakan fondasi dari seluruh upaya mereka dalam menyelenggarakan keterbukaan informasi publik. Komitmen ini tidak hanya berupa pernyataan, tetapi diwujudkan dalam serangkaian tindakan nyata yang terstruktur dan terukur.
+                    
+                    <blockquote>"Dalam pelaksanaan keterbukaan informasi publik, Balai POM di Jambi mengutamakan profesionalisme dan kompetensi petugas. Kami memanfaatkan teknologi informasi dalam layanan berbasis digital, memberikan akses informasi yang cepat, mudah, dan tidak diskriminatif. Layanan informasi tersedia melalui website, media sosial, aplikasi digital, hingga layanan langsung di Mal Pelayanan Publik Kota Jambi. Dengan demikian, masyarakat bisa mengakses informasi kapan saja, bahkan di luar jam kerja, melalui layanan WhatsApp 24 jam maupun aplikasi inovasi seperti SIPelamban dan Punggawa."</blockquote>
+                    
+                    <blockquote>"Balai POM di Jambi memiliki sejumlah komitmen keterbukaan informasi publik, antara lain: Mewujudkan pelayanan Informasi yang cepat, Layanan diluar Jam kerja / hari Libur dan Informasi yang Update setap hari melalui Layanan subsite terkoneksi ke layanan wa 24 jam dan diluar jam kerja dan Layanan Informasi Udpate setiap data /real time"</blockquote>
+                    
+                    <blockquote>"Penyediaan Media Informasi yang mudah di akses Masyarakat yaitu Baleho di fasilitas umum antara lain di pasar tradisional Talang Banjar dan jalan raya"</blockquote>
+                    
+                    <blockquote>"Komitmen Layanan Informasi publik melalui Perjanjian Kerja Sama (PKS) dengan:
+                    <ul>
+                        <li>Walikota Jambi tentang Penyelenggaraan Mal Pelayanan Publik Kota Jambi</li>
+                        <li>Ketua Komisi Penyiaran Indonesia Daerah (KPID) Jambi tentang pengawasan isi siaran melalui media Digital terhadap Publikasi, Iklan dan Promosi Obat dan Makanan"</li>
+                    </ul>
+                    </blockquote>
+                    
+                    <blockquote>"Komitmen Keterbukaan Informasi Publik melalui penetapan Maklumat layanan, SK Tim PPID,SK Tim Medsos, SK Tim Pelayanan Publik"</blockquote>
+                    
+                    <blockquote>"Komitmen Peningkatan Kompetensi dan Profesionalisme Petugas Layanan Informasi Melalui Pelatihan antara lain Pelatihan Bahasa Isyarat bagi petugas"</blockquote>
+                    
+                    <p>komitmen PPID Pelaksana Balai POM di Jambi dapat dikelompokkan menjadi beberapa area utama:</p>
+                    <ol>
+                        <li><strong>Kualitas Layanan Informasi:</strong>
+                            <ul>
+                                <li>Cepat, Mudah, dan Tidak Diskriminatif: Komitmen utama adalah mewujudkan pelayanan informasi yang cepat, mudah diakses, transparan, dan tidak membeda-bedakan.</li>
+                                <li>Layanan di Luar Jam Kerja: Menyediakan layanan di luar jam kerja dan pada hari libur, terutama melalui layanan WhatsApp 24 jam.</li>
+                                <li>Informasi Terkini (Update): Memastikan informasi yang disajikan selalu diperbarui setiap hari (update setiap hari) atau secara real-time.</li>
+                            </ul>
+                        </li>
+                        <li><strong>Profesionalisme dan Kompetensi Petugas:</strong>
+                            <ul>
+                                <li>Mengutamakan profesionalisme dan terus meningkatkan kompetensi petugas layanan informasi.</li>
+                                <li>Ini diwujudkan melalui pelatihan spesifik, seperti pelatihan Bahasa Isyarat, untuk memastikan layanan yang lebih inklusif.</li>
+                            </ul>
+                        </li>
+                        <li><strong>Pemanfaatan Teknologi dan Inovasi:</strong>
+                            <ul>
+                                <li>Berkomitmen untuk memanfaatkan teknologi informasi secara optimal dalam mengelola layanan berbasis digital.</li>
+                                <li>Komitmen ini direalisasikan melalui pengembangan inovasi layanan seperti SIPELAMBAN (Sistem Informasi Pelayanan bagi Pelanggan) dan PUNGGAWA (Pengelola Unggulan Pengaduan dan Warta Informasi Obat dan Makanan).</li>
+                            </ul>
+                        </li>
+                        <li><strong>Formalisasi dan Pelembagaan:</strong>
+                            <ul>
+                                <li>Menetapkan landasan formal melalui berbagai surat keputusan (SK) dan dokumen resmi. Ini mencakup:
+                                    <ul>
+                                        <li>Penetapan Maklumat Layanan.</li>
+                                        <li>SK Tim PPID.</li>
+                                        <li>SK Tim Media Sosial (Medsos).</li>
+                                        <li>SK Tim Pelayanan Publik.</li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </li>
+                        <li><strong>Aksesibilitas Media Informasi:</strong>
+                            <ul>
+                                <li>Menyediakan media informasi yang mudah diakses oleh berbagai lapisan masyarakat.</li>
+                                <li>Selain kanal digital, Balai POM di Jambi juga menggunakan media luar ruang seperti baleho di fasilitas umum, misalnya di pasar tradisional, untuk menjangkau masyarakat luas.</li>
+                            </ul>
+                        </li>
+                        <li><strong>Kolaborasi dan Kemitraan:</strong>
+                            <ul>
+                                <li>Menjalin kolaborasi aktif dengan berbagai pihak untuk memperkuat layanan dan pengawasan informasi.</li>
+                                <li>Ini dibuktikan dengan adanya Perjanjian Kerja Sama (PKS) dengan Walikota Jambi untuk penyelenggaraan layanan di Mal Pelayanan Publik (MPP) dan dengan Ketua Komisi Penyiaran Indonesia Daerah (KPID) Jambi terkait pengawasan iklan.</li>
+                            </ul>
+                        </li>
+                    </ol>
+                    <h3>Analisis</h3>
+                    <p>Dari serangkaian komitmen tersebut, dapat ditarik beberapa analisis penting:</p>
+                    <ul>
+                        <li><strong>Komitmen Holistik dan Terintegrasi:</strong> Komitmen Balai POM di Jambi tidak bersifat parsial. Mereka membangun sebuah ekosistem keterbukaan informasi yang utuh, mulai dari peningkatan kualitas sumber daya manusia (pelatihan bahasa isyarat), pemanfaatan teknologi (inovasi digital), penguatan kelembagaan (penetapan SK), hingga strategi jangkauan publik (media luar ruang dan kolaborasi). Semua elemen ini saling mendukung untuk mencapai tujuan utama.</li>
+                        <li><strong>Berorientasi pada Pengguna (User-Centric):</strong> Fokus utama dari semua komitmen ini adalah kemudahan akses bagi masyarakat. Penyediaan layanan 24 jam, kehadiran di MPP, penggunaan baleho di pasar, dan pelatihan bahasa isyarat adalah bukti nyata bahwa Balai POM di Jambi secara proaktif memikirkan dan berupaya menghilangkan hambatan yang mungkin dihadapi masyarakat dalam mengakses informasi.</li>
+                        <li><strong>Tindakan Nyata, Bukan Sekadar Wacana:</strong> Setiap poin komitmen didukung oleh bukti implementasi yang konkret. Misalnya, komitmen pada formalisasi diwujudkan dengan adanya nomor-nomor SK yang jelas. Komitmen kolaborasi diwujudkan melalui PKS resmi. Ini menunjukkan bahwa komitmen tersebut diterjemahkan menjadi tindakan yang terukur dan dapat diverifikasi.</li>
+                        <li><strong>Kepatuhan dan Inovasi Berjalan Seiring:</strong> Di satu sisi, Balai POM di Jambi menunjukkan kepatuhan yang tinggi terhadap peraturan dengan membentuk tim PPID dan menetapkan berbagai SK. Di sisi lain, mereka tidak berhenti pada pemenuhan kewajiban minimum, melainkan terus berinovasi (SIPELAMBAN, PUNGGAWA) untuk melampaui standar yang ada dan memberikan layanan prima.</li>
+                    </ul>
+                    <p>Secara keseluruhan, komitmen PPID Pelaksana Balai POM di Jambi adalah peta jalan strategis yang memandu seluruh operasional layanan informasi publik mereka. Komitmen yang komprehensif dan diimplementasikan secara konsisten inilah yang menjadi faktor kunci keberhasilan mereka dalam meraih berbagai penghargaan, termasuk predikat "Informatif".</p>`
+                },
+                {
+                    question: "KOLABORASI PPID",
+                    answer: `Kolaborasi merupakan salah satu pilar strategis yang dijalankan oleh PPID Pelaksana Balai POM di Jambi untuk memperkuat dan memperluas jangkauan layanan keterbukaan informasi publik. Mereka tidak bekerja sendiri, melainkan secara aktif membangun jaringan dengan berbagai lembaga pemerintah, media, dan organisasi masyarakat sipil.
+                    
+                    <h3>Poin-Poin Penting Kolaborasi PPID</h3>
+                    <p>Berdasarkan sumber, kolaborasi yang dibangun oleh Balai POM di Jambi dapat dikelompokkan ke dalam beberapa bentuk kegiatan dengan mitra yang beragam:</p>
+                    <ol>
+                        <li><strong>Koordinasi dan Konsultasi:</strong>
+                            <ul>
+                                <li>Ombudsman RI Perwakilan Jambi: Untuk memastikan tidak ada pengaduan dari masyarakat terkait layanan di Badan POM, yang menunjukkan upaya proaktif dalam menjaga kualitas pelayanan publik.</li>
+                                <li>Komisi Informasi (KI) Jambi: Berkoordinasi terkait pemenuhan standar layanan informasi publik sesuai Peraturan Komisi Informasi Nomor 1 Tahun 2021 dan menyerahkan laporan tahunan KIP.</li>
+                                <li>Komisi Penyiaran Indonesia Daerah (KPID) Jambi: Bekerja sama dalam pengawasan iklan obat dan makanan di media digital. Kolaborasi ini kemudian diperkuat melalui Perjanjian Kerja Sama (PKS) resmi.</li>
+                            </ul>
+                        </li>
+                        <li><strong>Dialog Interaktif dan Publikasi:</strong>
+                            <ul>
+                                <li>Media Massa: Melakukan publikasi Keterbukaan Informasi Publik (KIP) melalui media massa seperti Antara dan Jamberita.</li>
+                                <li>RRI Jambi: Menyelenggarakan dialog interaktif untuk menjangkau audiens yang lebih luas.</li>
+                                <li>Lembaga Swadaya Masyarakat (LSM): Berdialog dengan LSM seperti Lembaga Perlindungan Konsumen Nasional Indonesia (LPKNI) untuk mendapatkan masukan dan menyosialisasikan informasi dari perspektif perlindungan konsumen.</li>
+                            </ul>
+                        </li>
+                        <li><strong>Integrasi Layanan dengan Pemerintah Daerah:</strong>
+                            <ul>
+                                <li>Pemerintah Kota Jambi: Kolaborasi ini diwujudkan dalam dua bentuk utama:
+                                    <ul>
+                                        <li>Menyelenggarakan gerai layanan di Mal Pelayanan Publik (MPP) Kota Jambi melalui PKS dengan Walikota Jambi.</li>
+                                        <li>Mengintegrasikan layanan pengaduan Balai POM di Jambi dengan sistem pengaduan milik Pemkot Jambi, yaitu "Lapor Pak Bos", yang dapat diakses melalui subsite MPP.</li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </li>
+                    </ol>
+                    <h3>Analisis</h3>
+                    <p>Dari berbagai bentuk kolaborasi tersebut, dapat ditarik beberapa analisis strategis yang mendalam:</p>
+                    <ul>
+                        <li><strong>Pendekatan Multi-Pemangku Kepentingan (Multi-Stakeholder Approach):</strong> Balai POM di Jambi secara cerdas memahami bahwa keterbukaan informasi bukanlah urusan internal semata. Mereka melibatkan berbagai pihak—regulator (KI, KPID), pengawas pelayanan (Ombudsman), media (RRI, Antara), masyarakat sipil (LSM), dan pemerintah daerah (Pemkot Jambi). Pendekatan ini menciptakan ekosistem yang saling mendukung dan memperkuat efektivitas layanan.</li>
+                        <li><strong>Kolaborasi sebagai Mekanisme Kontrol Kualitas:</strong> Kerja sama dengan Ombudsman dan Komisi Informasi bukan hanya untuk memenuhi kewajiban, tetapi juga berfungsi sebagai mekanisme kontrol kualitas eksternal. Dengan berkoordinasi secara proaktif, Balai POM di Jambi memastikan layanannya sesuai standar dan dapat memitigasi potensi pengaduan dari masyarakat.</li>
+                        <li><strong>Meningkatkan Aksesibilitas dan "Menjemput Bola":</strong> Kolaborasi dengan Pemkot Jambi untuk hadir di MPP dan terintegrasi dengan sistem "Lapor Pak Bos" adalah strategi "menjemput bola" yang sangat efektif. Ini mempermudah masyarakat mengakses layanan informasi dan pengaduan Balai POM tanpa harus datang ke kantor khusus, sehingga menghilangkan hambatan geografis dan birokrasi.</li>
+                        <li><strong>Memperkuat Pengawasan dan Perlindungan Konsumen:</strong> Kolaborasi dengan KPID dan LPKNI menunjukkan fokus Balai POM di Jambi pada misi utamanya, yaitu pengawasan obat dan makanan untuk melindungi masyarakat. Dengan menggandeng KPID, mereka dapat mengawasi iklan yang berpotensi menyesatkan. Dengan berdialog bersama LPKNI, mereka memastikan informasi yang disampaikan relevan dengan kebutuhan perlindungan konsumen.</li>
+                    </ul>
+                    <p>Secara keseluruhan, kolaborasi yang dijalankan oleh PPID Pelaksana Balai POM di Jambi bukan sekadar kegiatan seremonial, melainkan sebuah instrumen strategis untuk meningkatkan akuntabilitas, aksesibilitas, dan dampak layanan informasi publik. Langkah-langkah ini secara signifikan berkontribusi pada keberhasilan mereka dalam meraih berbagai penghargaan, termasuk apresiasi atas kolaborasi layanan informasi publik dari Gubernur Jambi.</p>`
+                },
+                {
+                    question: "INOVASI PPID",
+                    answer: `Inovasi menjadi salah satu pilar utama strategi Balai POM di Jambi untuk meningkatkan kualitas, efisiensi, dan jangkauan layanan informasi publik. Inovasi-inovasi ini tidak hanya bersifat teknis, tetapi dirancang untuk memberikan solusi nyata terhadap kebutuhan masyarakat dan pelaku usaha.
+                    
+                    <h3>Poin-Poin Penting Inovasi PPID</h3>
+                    <p>Berdasarkan sumber, Balai POM di Jambi menghadirkan setidaknya empat inovasi utama untuk mendukung keterbukaan informasi publik:</p>
+                    <ol>
+                        <li><strong>SIPELAMBAN (Sistem Informasi Pelayanan bagi Pelanggan):</strong>
+                            <ul>
+                                <li><strong>Deskripsi:</strong> Sebuah sistem yang berfungsi seperti "kamus uji".</li>
+                                <li><strong>Fungsi:</strong> Menyediakan informasi mengenai daftar parameter uji dan tarif uji yang diperbarui secara berkala.</li>
+                                <li><strong>Dampak:</strong> Inovasi ini secara spesifik berdampak pada peningkatan survei kepuasan masyarakat terhadap layanan pengujian dan menurunkan Service Level Agreement (SLA) pada sampel tertentu seperti BB Napza. Inovasi ini juga mendapatkan piagam apresiasi khusus.</li>
+                            </ul>
+                        </li>
+                        <li><strong>PUNGGAWA POM JAMBI (Pengelola Unggulan Pengaduan dan Warta Informasi Obat dan Makanan):</strong>
+                            <ul>
+                                <li><strong>Deskripsi:</strong> Sebuah layanan daring (online) yang memanfaatkan teknologi WhatsApp blast (pesan WhatsApp massal).</li>
+                                <li><strong>Fungsi:</strong> Menyebarkan informasi dan warta secara proaktif dan massal langsung kepada masyarakat melalui WhatsApp.</li>
+                                <li><strong>Dampak:</strong> Inovasi ini berhasil meningkatkan jumlah layanan publik secara online dari 21 menjadi 27 layanan (per Juli 2025) dan secara signifikan menaikkan nilai Survei Kepuasan Masyarakat (SKM) dari 86,02 menjadi 95,80.</li>
+                            </ul>
+                        </li>
+                        <li><strong>GO MOBLING (Gerakan Optimalisasi Mobil Laboratorium Keliling):</strong>
+                            <ul>
+                                <li><strong>Deskripsi:</strong> Optimalisasi fungsi mobil laboratorium keliling untuk tidak hanya melakukan pengujian, tetapi juga memberikan layanan Komunikasi, Informasi, dan Edukasi (KIE).</li>
+                                <li><strong>Fungsi:</strong> Melakukan uji cepat bahan berbahaya pada makanan sekaligus memberikan edukasi langsung kepada publik di area terbuka seperti taman, Car Free Day (CFD), dan pasar.</li>
+                                <li><strong>Dampak:</strong> Inovasi ini terbukti efektif dalam meningkatkan Indeks Efektivitas KIE dari 94,49% menjadi 98,01%.</li>
+                            </ul>
+                        </li>
+                        <li><strong>GAPU (Gerakan Asistensi Pelaku Usaha):</strong>
+                            <ul>
+                                <li><strong>Deskripsi:</strong> Sebuah program untuk memfasilitasi pelaku usaha.</li>
+                                <li><strong>Fungsi:</strong> Memberikan pendampingan dan bantuan kepada pelaku usaha dalam melengkapi dokumen persyaratan sertifikasi Cara Produksi yang Baik (CPKB/CPOB/CDOB/CPPOB).</li>
+                            </ul>
+                        </li>
+                    </ol>
+                    <h3>Analisis Inovasi PPID</h3>
+                    <p>Dari keempat inovasi tersebut, dapat ditarik beberapa analisis strategis yang menunjukkan pendekatan matang Balai POM di Jambi:</p>
+                    <ul>
+                        <li><strong>Inovasi yang Tepat Sasaran dan Berbasis Kebutuhan:</strong> Setiap inovasi dirancang untuk menjawab kebutuhan spesifik dari kelompok sasaran yang berbeda.
+                            <ul>
+                                <li>SIPELAMBAN menargetkan pelanggan yang membutuhkan layanan pengujian laboratorium, memberikan transparansi biaya dan layanan.</li>
+                                <li>PUNGGAWA menyasar masyarakat umum dengan pendekatan proaktif untuk menyebarkan informasi penting secara cepat dan luas.</li>
+                                <li>GO MOBLING menyasar publik di ruang terbuka, menggabungkan pengawasan dan edukasi secara langsung.</li>
+                                <li>GAPU secara khusus dirancang untuk membantu pelaku usaha, yang merupakan salah satu pemangku kepentingan utama Balai POM.</li>
+                            </ul>
+                        </li>
+                        <li><strong>Dampak yang Terukur dan Terbukti:</strong> Balai POM di Jambi tidak hanya menciptakan inovasi, tetapi juga mengukur dampaknya secara kuantitatif. Data seperti peningkatan nilai Survei Kepuasan Masyarakat, penurunan SLA, peningkatan jumlah layanan online, dan kenaikan indeks efektivitas KIE menunjukkan bahwa inovasi-inovasi ini benar-benar memberikan hasil positif dan bukan sekadar program formalitas. Capaian kinerja organisasi yang tinggi (102,82) juga merupakan cerminan dari keberhasilan inovasi ini.</li>
+                        <li><strong>Integrasi Teknologi dan Layanan Langsung:</strong> Inovasi yang dikembangkan mencerminkan keseimbangan antara pemanfaatan teknologi digital (SIPELAMBAN, PUNGGAWA) dan pendekatan layanan langsung di lapangan (GO MOBLING, GAPU). Ini sejalan dengan pendekatan hibrida mereka dalam pelayanan informasi, memastikan tidak ada segmen masyarakat yang tertinggal.</li>
+                        <li><strong>Inovasi sebagai Motor Penggerak Reputasi:</strong> Keberhasilan inovasi-inovasi ini secara langsung berkontribusi pada pencapaian berbagai penghargaan. Apresiasi spesifik untuk SIPELAMBAN dan penghargaan kolaborasi dari Gubernur Jambi adalah bukti bahwa inovasi mereka diakui oleh pihak eksternal sebagai praktik terbaik.</li>
+                    </ul>
+                    <p>Secara keseluruhan, inovasi yang dikembangkan oleh PPID Pelaksana Balai POM di Jambi merupakan elemen kunci yang membedakan layanan mereka. Inovasi tersebut tidak hanya canggih secara teknis, tetapi juga relevan, berdampak, dan terukur, yang pada akhirnya memperkuat posisi mereka sebagai badan publik dengan kategori "Informatif" dan predikat "Pelayanan Prima".</p>`
+                },
+                {
+                    question: "Dampak Layanan Keterbukaan Informasi Publik",
+                    answer: `Dampak yang dihasilkan menunjukkan bahwa upaya, komitmen, kolaborasi, dan inovasi yang dijalankan oleh Balai POM di Jambi tidak hanya sebatas pemenuhan kewajiban, tetapi benar-benar membuahkan hasil positif yang nyata, terukur, dan diakui oleh berbagai pihak.
+                    
+                    <h3>Poin-Poin Penting Dampak Layanan</h3>
+                    <p>Dampak positif dari layanan keterbukaan informasi publik dapat dikelompokkan menjadi tiga kategori utama: Penghargaan dan Pengakuan Institusional, Peningkatan Kinerja Layanan yang Terukur, dan Apresiasi dari Mitra Kolaborasi.</p>
+                    
+                    <div class="award-item">
+                        <h4>1. Penghargaan dan Pengakuan Institusional:</h4>
+                        <ul>
+                            <li><strong>Anugerah Keterbukaan Informasi Publik:</strong> Balai POM di Jambi secara konsisten meraih predikat "Informatif" dari dua lembaga berbeda:
+                                <ul>
+                                    <li>Dari Badan POM Pusat pada tahun 2023 dan 2024.</li>
+                                    <li>Dari Komisi Informasi Jambi pada tahun 2024.</li>
+                                </ul>
+                            </li>
+                            <li><strong>Penghargaan Pelayanan Prima:</strong> Meraih penghargaan sebagai Unit Penyelenggara Pelayanan Publik dengan kategori "Pelayanan Prima" dari Badan POM pada tahun 2024.</li>
+                            <li><strong>Apresiasi Tingkat Provinsi:</strong> Mendapatkan Piagam Apresiasi atas Kolaborasi Layanan Informasi Publik dari Gubernur Jambi pada tahun 2025. Mereka juga menerima piagam penghargaan atas partisipasi dalam Pameran HUT Provinsi Jambi.</li>
+                            <li><strong>Apresiasi atas Inovasi:</strong> Inovasi SIPELAMBAN secara khusus mendapatkan piagam apresiasi.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="impact-metric">
+                        <h4>2. Peningkatan Kinerja Layanan yang Terukur (Dampak Inovasi):</h4>
+                        <ul>
+                            <li><strong>Peningkatan Kepuasan Masyarakat:</strong> 
+                                <ul>
+                                    <li>Nilai Survei Kepuasan Masyarakat (SKM) secara umum meningkat signifikan dari 86,02 menjadi 95,80 berkat inovasi PUNGGAWA. Angka kepuasan pada tahun 2025 bahkan mencapai 98,50.</li>
+                                    <li>Secara spesifik, inovasi SIPELAMBAN juga berhasil meningkatkan survei kepuasan masyarakat terhadap layanan pengujian.</li>
+                                </ul>
+                            </li>
+                            <li><strong>Peningkatan Efisiensi dan Jangkauan:</strong> 
+                                <ul>
+                                    <li>Inovasi PUNGGAWA berhasil menambah jumlah layanan publik secara online dari 21 menjadi 27 layanan.</li>
+                                    <li>Inovasi GO MOBLING terbukti meningkatkan Indeks Efektivitas Komunikasi, Informasi, dan Edukasi (KIE) dari 94,49% menjadi 98,01%.</li>
+                                    <li>Inovasi SIPELAMBAN berhasil menurunkan Service Level Agreement (SLA) pada sampel tertentu seperti BB Napza, yang berarti layanan menjadi lebih cepat.</li>
+                                </ul>
+                            </li>
+                            <li><strong>Pencapaian Kinerja Organisasi yang Tinggi:</strong> Dampak positif ini tercermin pada Nilai Kinerja Organisasi yang mencapai 102,82 dan Nilai Pencapaian Sasaran Strategis sebesar 104,23.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="award-item">
+                        <h4>3. Apresiasi dari Mitra Kolaborasi:</h4>
+                        <ul>
+                            <li><strong>Perguruan Tinggi:</strong> Mendapatkan apresiasi dari Rektor Universitas Adiwangsa dan Dekan Fakultas Pertanian Universitas Jambi atas kolaborasi layanan informasi, khususnya terkait sertifikasi UMKM dan layanan bagi mahasiswa magang.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="impact-metric">
+                        <h4>4. Indek Pelayanan Publik (IPP) = 3,97 ; Indek Pelayanan Anti Korupsi (IPAK) = 4,00</h4>
+                    </div>
+                    
+                    <h3>Analisis</h3>
+                    <p>Dari serangkaian dampak tersebut, dapat ditarik beberapa analisis strategis yang mendalam:</p>
+                    
+                    <div class="analysis-point">
+                        <p><strong>• Validasi Eksternal yang Kuat:</strong> Dampak yang paling menonjol adalah pengakuan dari berbagai pihak eksternal yang independen. Penghargaan dari Komisi Informasi, Gubernur Jambi, Badan POM Pusat, dan apresiasi dari Ombudsman serta universitas berfungsi sebagai validasi objektif bahwa layanan yang diberikan memang berkualitas tinggi dan melampaui standar. Ini menunjukkan bahwa kinerja mereka tidak hanya baik di atas kertas, tetapi benar-benar dirasakan oleh publik dan pemangku kepentingan.</p>
+                    </div>
+                    
+                    <div class="analysis-point">
+                        <p><strong>• Dampak yang Holistik dan Berlapis:</strong> Keberhasilan mereka tidak hanya diukur dari satu aspek. Dampaknya bersifat holistik, mencakup:
+                            <ul>
+                                <li>Tingkat Kepatuhan: Meraih predikat "Informatif" menunjukkan kepatuhan tinggi terhadap UU KIP.</li>
+                                <li>Tingkat Kualitas Layanan: Meraih "Pelayanan Prima" menunjukkan kualitas layanan yang unggul.</li>
+                                <li>Tingkat Efektivitas Program: Peningkatan indeks KIE dan kepuasan masyarakat menunjukkan program mereka efektif.</li>
+                                <li>Tingkat Kinerja Institusi: Nilai kinerja organisasi yang tinggi menunjukkan dampak positif pada institusi secara keseluruhan.</li>
+                            </ul>
+                        </p>
+                    </div>
+                    
+                    <div class="analysis-point">
+                        <p><strong>• Inovasi sebagai Pendorong Utama Dampak:</strong> Sumber-sumber dengan jelas menghubungkan dampak positif secara langsung dengan inovasi yang diciptakan. Peningkatan nilai SKM secara spesifik dikaitkan dengan PUNGGAWA, dan peningkatan kepuasan layanan pengujian dikaitkan dengan SIPELAMBAN. Ini membuktikan bahwa inovasi bukan sekadar program tambahan, melainkan motor penggerak utama yang menghasilkan peningkatan kinerja yang terukur.</p>
+                    </div>
+                    
+                    <p>Secara keseluruhan, dampak yang dihasilkan oleh layanan keterbukaan informasi publik Balai POM di Jambi adalah bukti nyata dari keberhasilan implementasi strategi mereka yang terintegrasi. Hal ini menunjukkan bahwa komitmen yang kuat, diwujudkan melalui inovasi yang relevan dan kolaborasi yang strategis, akan menghasilkan dampak positif yang signifikan, terukur, dan diakui secara luas.</p>`
+                }
+            ];
+
+            // Fungsi untuk membuat elemen Q&A
+            function createQAElements() {
+                const qaContent = document.getElementById('qa-content');
+                
+                qaData.forEach((item, index) => {
+                    // Buat container untuk setiap Q&A
+                    const qaContainer = document.createElement('div');
+                    qaContainer.className = 'qa-container';
+                    
+                    // Buat elemen pertanyaan
+                    const question = document.createElement('div');
+                    question.className = 'question';
+                    question.innerHTML = `
+                        <span>${item.question}</span>
+                        <i class="fas fa-chevron-down"></i>
+                    `;
+                    
+                    // Buat elemen jawaban
+                    const answer = document.createElement('div');
+                    answer.className = 'answer';
+                    answer.innerHTML = `<div class="answer-content">${item.answer}</div>`;
+                    
+                    // Tambahkan event listener untuk toggle
+                    question.addEventListener('click', function() {
+                        // Tutup semua jawaban lain yang terbuka
+                        document.querySelectorAll('.question').forEach(q => {
+                            if (q !== question) {
+                                q.classList.remove('active');
+                                q.nextElementSibling.classList.remove('active');
+                            }
+                        });
+                        
+                        // Toggle jawaban saat ini
+                        question.classList.toggle('active');
+                        answer.classList.toggle('active');
+                    });
+                    
+                    // Tambahkan elemen ke container
+                    qaContainer.appendChild(question);
+                    qaContainer.appendChild(answer);
+                    
+                    // Tambahkan container ke konten utama
+                    qaContent.appendChild(qaContainer);
+                });
+            }
+
+            // Inisialisasi setelah halaman dimuat
+            createQAElements();
+            
+            // Sembunyikan loader setelah konten dimuat
+            window.addEventListener('load', function() {
+                setTimeout(function() {
+                    document.getElementById('loader').classList.add('hidden');
+                }, 500);
+            });
+        });
+    </script>
+
+</body></html>
